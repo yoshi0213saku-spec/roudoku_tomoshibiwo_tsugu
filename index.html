@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ともしびをつぐ ― 常源寺ものがたり</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#141826; --ink:#eef0f4; --sub:#a9b3c6;
+    --gold:#e0a96a; --line:#33405a; --card:#1b2132;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; color:var(--ink);
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 2px, transparent 2px 9px),
+      linear-gradient(180deg,#1c2438,#0e1220);
+    font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","MS PMincho",serif;
+    line-height:1.9; -webkit-text-size-adjust:100%; min-height:100vh;
+  }
+  .wrap{max-width:680px; margin:0 auto; padding:18px 18px 170px}
+  .back,.playall,.readbtn,.player,.player button,.list .no,.list .mark{font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif !important}
+  .back{
+    display:inline-block; font-size:16px; color:var(--ink); text-decoration:none;
+    border:1px solid var(--line); border-radius:30px; padding:8px 20px; background:rgba(0,0,0,.35);
+  }
+  /* 本の表紙 */
+  .book{position:relative; width:min(64vw,300px); aspect-ratio:148/210; margin:26px auto 8px}
+  .book .edge{position:absolute; top:2%; left:-3.5%; width:5%; height:96%;
+    background:repeating-linear-gradient(90deg,#d8cfbd 0 1px,#a99f8c 1px 2px); border-radius:3px 0 0 3px;
+    box-shadow:-2px 4px 10px rgba(0,0,0,.5)}
+  .book .cover{position:absolute; inset:0; border-radius:3px 6px 6px 3px; overflow:hidden; background:#1a2236;
+    box-shadow:0 14px 30px rgba(0,0,0,.6), 0 2px 4px rgba(0,0,0,.6)}
+  .book .cover img{position:absolute; inset:0; width:100%; height:100%; display:block; object-fit:cover}
+  .book .author{position:absolute; left:8%; bottom:4%; color:#fbf1e0; font-weight:700;
+    font-size:min(4.2vw,19px); letter-spacing:.2em; text-shadow:0 1px 8px rgba(0,0,0,.8)}
+  .series{text-align:center; color:var(--gold); font-weight:700; letter-spacing:.3em; margin-top:26px; font-size:17px}
+  h1{text-align:center; font-size:min(7vw,32px); margin:26px 0 0; letter-spacing:.08em; font-weight:700; white-space:nowrap}
+  .subtitle{text-align:center; color:var(--sub); font-size:17px; letter-spacing:.08em}
+  .desc{font-size:17px; margin:18px 0 22px; line-height:2}
+  .playall{
+    display:block; width:100%; margin:0 0 24px; padding:16px; font-size:18px; font-family:inherit; font-weight:700;
+    background:linear-gradient(180deg,#ebb978,#cf8f4c); color:#2a1d10; border:none; border-radius:40px; letter-spacing:.12em;
+    box-shadow:0 4px 14px rgba(0,0,0,.4);
+  }
+  .list{list-style:none; margin:0 0 26px; padding:0}
+  .list li{
+    background:var(--card); border:1px solid var(--line); border-radius:10px;
+    margin-bottom:10px; padding:12px 14px; display:flex; align-items:center; gap:12px; cursor:pointer;
+  }
+  .list li.now{border-color:var(--gold)}
+  .list .no{font-size:14px; color:var(--gold); min-width:56px}
+  .list .ttl{flex:1; font-size:17px}
+  .list .mark{font-size:13px; color:var(--gold); visibility:hidden}
+  .list li.now .mark{visibility:visible}
+  article{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:22px 20px; margin-bottom:20px; scroll-margin-top:12px; overflow:hidden}
+  article h2{font-size:20px; margin:0 0 12px; font-weight:600}
+  article p{margin:0 0 1em; font-size:17px; text-indent:1em; line-height:2.2}
+  article p.q{text-indent:0}
+  article p.sep{text-align:center; text-indent:0; letter-spacing:1em; color:var(--sub)}
+  article rt{font-size:.55em; color:var(--sub)}
+  article.now{border-color:var(--gold)}
+  article p{transition:background-color .8s, box-shadow .8s; border-radius:6px}
+  article p.reading{background:rgba(240,190,120,.13); box-shadow:0 0 0 8px rgba(240,190,120,.13)}
+  .readbtn{
+    font-family:inherit; font-size:15px; padding:6px 16px; border-radius:18px;
+    border:1px solid var(--gold); background:transparent; color:var(--gold); margin-bottom:12px;
+  }
+  footer{font-size:13px; color:var(--sub); text-align:center; margin-top:28px; line-height:1.9}
+  footer .back{margin-top:16px}
+  .player{
+    position:fixed; left:0; right:0; bottom:0; background:rgba(20,15,26,.96);
+    border-top:1px solid var(--line); padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  }
+  .player .in{max-width:680px; margin:0 auto}
+  .player .head{display:flex; align-items:center; gap:8px; margin-bottom:6px}
+  .player .now-ttl{flex:1; min-width:0; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--ink)}
+  .player .ctrl{display:flex; align-items:center; gap:10px}
+  .player button{
+    font-family:inherit; font-size:18px; width:46px; height:40px; border-radius:8px;
+    border:1px solid var(--line); background:var(--card); color:var(--ink);
+  }
+  .player button.main{background:var(--gold); color:#2a120a; border:none; width:58px}
+  .player button.sm{width:auto; height:32px; padding:0 10px; font-size:13px; white-space:nowrap}
+  .player button.sm[aria-pressed="true"]{border-color:var(--gold); color:var(--gold)}
+  .player input[type=range]{flex:1; min-width:0; accent-color:var(--gold)}
+  .player .time{font-size:12px; color:var(--sub); min-width:76px; text-align:right}
+  .player .msg{font-size:12px; color:var(--gold); min-height:1em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="https://yoshi0213saku-spec.github.io/roudoku_riaru_hondana/">‹ 本棚にもどす</a>
+
+  <div class="book" aria-label="ともしびをつぐ　常源寺ものがたりの表紙">
+    <div class="edge"></div>
+    <div class="cover"><img src="images/tomoshibi.jpg" alt="雪の夜の谷。灯りのともる本堂と鐘楼、石段の灯籠。題字「ともしびをつぐ 常源寺ものがたり」、作 中島義健" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='tomoshibi.jpg'}"></div>
+  </div>
+
+    <h1>ともしびをつぐ</h1>
+  <div class="subtitle">常源寺ものがたり　「はじめに」と全五話</div>
+
+  <p class="desc">江戸から昭和へ。大水、火事、戦争をこえて、常源寺を守りついだ谷の人びとをたどる五つの朗読です。「はじめに」でお話を紹介し、第一話から第五話まで続けて流れます。</p>
+
+  <button class="playall" id="playall">▶ 本をひらいて　読む・聞く</button>
+
+  <ul class="list" id="list"></ul>
+
+  <div id="texts"></div>
+
+  <footer>
+    この朗読は、常源寺の再建記念誌（昭和六十三年）などをもとにした創作です。<br>登場する人びとや会話の多くは、思いえがいたものです。<br>
+    <a class="back" href="https://yoshi0213saku-spec.github.io/roudoku_riaru_hondana/">‹ 本棚にもどす</a>
+  </footer>
+</div>
+
+<div class="player">
+  <div class="in">
+    <div class="head">
+      <div class="now-ttl" id="nowttl">「本をひらいて　読む・聞く」で続けて聞けます</div>
+      <button class="sm" id="sleep" aria-label="おやすみタイマー" aria-pressed="false">☾ タイマー</button>
+      <button class="sm" id="cont" aria-label="続けて再生" aria-pressed="true">連続</button>
+    </div>
+    <div class="ctrl">
+      <button id="prev" aria-label="前の話">⏮</button>
+      <button id="play" class="main" aria-label="再生">▶</button>
+      <button id="next" aria-label="次の話">⏭</button>
+      <input type="range" id="seek" min="0" max="100" value="0" step="0.1" aria-label="再生位置">
+      <span class="time" id="time">0:00 / 0:00</span>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+</div>
+
+<audio id="audio" preload="metadata"></audio>
+
+<script>
+const EPISODES = [{"id": "r00", "no": "序", "title": "はじめに", "text": ["ともしびをつぐ。常源寺（じょうげんじ）ものがたり。", "戦国の世に、相木市兵衛（あいきいちべえ）が開いた常源寺。それから四百七十年あまり、寺は、いくたびもの災い（わざわい）に見舞われてきました。大水（おおみず）、火事、そして戦争。", "そのたびに、寺を立てなおし、灯（ひ）を絶やさずに守りついできたのは、和尚さまと、名前も残らない、谷の人びとでした。", "この朗読帖は、昭和六十三年に、常源寺の再建を記念して発刊された冊子などをもとに、江戸から昭和へ、寺を守りついだ人びとの姿を描いたものです。登場する人びとや会話の多くは、創作であることを、お断りしておきます。", "第一話、「満水（まんすい）の夜」では、江戸の谷をおそった大水と、鐘を鳴らしつづけた和尚さまを。第二話、「焼け跡の柱」では、本堂を失った冬と、立ちあがった村人たちを。第三話、「本堂の子どもたち」では、明治のはじめ、寺に開かれた、村で最初の学校を描きます。", "第四話、「鐘を送る日」では、戦争のさなか、寺の鐘が谷を去った日を。そして第五話、「ふたたび谷に」では、昭和の終わり、新しくなった本堂に、谷の人びとが集まった日を、たどります。", "シリーズの一冊目、「鐘のひびき」で寺のはじまりを、二冊目、「市兵衛の谷」で寺を建てた人を、見つめてきました。この三冊目では、寺を受けついだ人びとの、長い歩みに、耳をすませてください。"]}, {"id": "r01", "no": "一", "title": "満水の夜", "text": ["第一話。満水（まんすい）の夜。", "寛保（かんぽう）二年、西暦千七百四十二年の、夏の終わりのことでした。", "何日も降りつづいた雨は、その日の夕方になっても、やむ気配がありませんでした。谷を流れる川は、茶色くにごって、ふくれあがり、ごうごうと、地ひびきのような音をたてていました。", "常源寺の和尚さまは、本堂の縁側に立って、じっと川を見おろしていました。寺は、川を見おろす高みに建っています。けれども、川べりの家々は、もう水につかりはじめていました。", "「弥吉（やきち）、鐘をつくぞ」", "寺で手伝いをしている、十二になる弥吉は、目をまるくしました。", "「いまは、鐘をつく時ではねえです」", "「だからこそ、つくのだ。この音を聞けば、みな、寺へ上がってくる」", "和尚さまは、雨にぬれながら鐘楼（しょうろう）に上がり、鐘をつきはじめました。一つ、また一つ。重い音が、雨と川の音をつらぬいて、谷じゅうにひびきました。", "やがて、暗い坂道を、明かりが一つ、二つと、上がってきました。赤子をおぶった母親、年寄りの手を引く若者。ぬれた人びとが、次々と本堂にかけこんできます。和尚さまは、腕がしびれても、鐘をつく手を止めませんでした。", "夜があけると、谷のようすは、すっかり変わっていました。畑は泥にうまり、川べりの家は、あとかたもなく流されていました。この大水は、戌（いぬ）の年に起きたことから、のちに「戌の満水（いぬのまんすい）」と呼ばれ、千曲川（ちくまがわ）の流れにそって、信州の村々に、大きな傷あとを残しました。", "寺に逃げこんだ人びとは、助かりました。けれども、鐘の音がとどかなかった家もありました。", "和尚さまは、流された人たちのために、本堂で、経（きょう）をあげました。その声に合わせて、村人たちも、泣きながら手を合わせました。", "「和尚さま、来年も、そのまた次の年も、ここで手を合わせてもいいですか」", "弥吉がたずねると、和尚さまは、ゆっくりうなずきました。", "「忘れぬことが、何よりの供養（くよう）だ。この寺は、そのためにある」", "大水の記憶と、亡くなった人をとむらう心は、そののちも、谷の人びとのあいだで、語りつがれていったのです。"]}, {"id": "r02", "no": "二", "title": "焼け跡の柱", "text": ["第二話。焼け跡の柱。", "江戸の世も、なかばをすぎた、ある冬の夜のことです。", "「火事だ。寺が、燃えている」", "その叫び声に、村の男たちは、はね起きました。雪の坂道をかけ上がると、常源寺の本堂は、もう、まっ赤な炎に包まれていました。乾いた冬の風にあおられて、火の粉が、夜空に舞いあがっています。", "「ご本尊さまを、お出ししろ」", "和尚さまと、若い衆が、煙の中へとびこみました。しばらくして、炎の向こうから、仏さまを抱いた人かげが、よろめきながら出てきました。村人たちは、思わず、その場にひざをつきました。", "本堂は、明け方までに焼けおち、黒い柱が何本か、雪の中に立っているだけになりました。", "その朝、焼け跡の前に集まった村人たちは、だれも口をききませんでした。凶作（きょうさく）がつづき、どの家も、暮らしは苦しかったのです。寺を建てなおす力など、どこにあるだろう。", "そのとき、大工の源蔵（げんぞう）が、焼け残った柱に手をあてました。", "「この柱は、市兵衛さまのころから、この谷を見てきた木だ。ここで、おれたちが手をはなしたら、寺は、二度ともどらねえ」", "源蔵の言葉に、ひとり、またひとりと、顔を上げました。", "「うちの山から、杉を出そう」", "「おれは、冬のあいだ、木を引く手伝いをする」", "「うちは、米は出せねえが、まかないの手なら出せる」", "春になると、谷の山々から、太い杉や檜（ひのき）が、伐り出されました。雪の残る斜面を、男たちが声を合わせて、木を引きおろします。女たちは、大きな鍋で汁をつくり、子どもたちは、木くずを集めて回りました。", "本堂が、ふたたび建ちあがるまでには、何年もの月日がかかりました。新しい本堂の、香りのいい木の柱のそばに、焼け残った古い柱の一部が、大切にのこされたといいます。", "棟上げ（むねあげ）の日、源蔵は、組みあがった梁（はり）を見上げて、つぶやきました。", "「寺は、建てた人だけのものじゃねえ。守る者がいるかぎり、寺は、生きつづける」"]}, {"id": "r03", "no": "三", "title": "本堂の子どもたち", "text": ["第三話。本堂の子どもたち。", "明治のはじめ、新しい国のしくみが、山おくの谷にも、とどくようになりました。", "「これからは、どの村の子どもも、学校で学ぶのだそうだ」", "村の寄合（よりあい）で、そう聞かされた人びとは、顔を見あわせました。学校をつくれと言われても、校舎を建てるお金も、場所もありません。", "そのとき、常源寺の和尚さまが、静かに口を開きました。", "「寺の本堂を、使ってくだされ。広さは十分にある。子どもたちが学ぶのなら、仏さまも、きっと喜ばれましょう」", "こうして、村で最初の学校が、常源寺の本堂に開かれました。", "朝になると、坂道を、子どもたちが上がってきます。手には、字を書くための石盤（せきばん）。本堂の畳の上に、低い机がならび、先生の声と、子どもたちの声が、いっしょにひびきました。", "はじめのうち、年寄りの中には、まゆをひそめる者もいました。", "「仏さまの前で、子どもが、さわぐとは」", "けれども和尚さまは、笑って言いました。", "「昔から、寺は、読み書きを教えるところでもあったのです。それに、ご本尊さまも、子どもの声を聞くのは、お好きなはずですよ」", "ある日、ひとりの男の子が、石盤に書いた字を、和尚さまに見せにきました。たどたどしい字で、「谷」と書いてあります。", "「よう書けた。この字を、ずっと忘れるでないぞ。おまえは、この谷の子だ」", "やがて、村に新しい校舎が建ち、子どもたちは、寺から巣立っていきました。がらんとした本堂で、和尚さまは、畳にのこる、小さなすれた跡を、そっとなでました。", "寺は、死んだ人をとむらうだけの場所ではない。生きる人を、育てる場所でもある。", "本堂で読み書きをおぼえた子どもたちは、やがて大人になり、こんどは、寺を支える側になっていったのです。"]}, {"id": "r04", "no": "四", "title": "鐘を送る日", "text": ["第四話。鐘を送る日。", "昭和の戦争が、長くつづいていたころのことです。", "国じゅうで、武器をつくるための金属が、足りなくなっていました。鍋や釜、火ばちに、ふすまの引き手まで、家々から集められていきました。そして、とうとう、寺の鐘にも、知らせがとどきました。", "「お寺の鐘を、お国に差し出すように」", "知らせを聞いた檀家（だんか）の人びとは、寺に集まりました。", "「あの鐘は、じいさまの、そのまたじいさまのころから、谷を守ってきた鐘だ」", "「大水のときも、火事のときも、あの音で、みんなが集まったんだ」", "けれども、だれも、いやだとは言えませんでした。村の若者たちは、もう何人も、戦地へ出ていたのです。", "鐘をおろす前の日の夕方、和尚さまは、村の人びとに言いました。", "「最後に、みなで、一つずつ、鐘をついてくだされ」", "鐘楼の前に、長い列ができました。年寄りも、子どもも、女の人も、ひとりずつ撞木（しゅもく）の綱をにぎり、鐘をつきました。", "その列の中に、おはるというおばあさんがいました。ひとり息子は、南の島へ行ったまま、便りがとだえています。おはるは、綱をにぎったまま、しばらく動きませんでした。", "「この音が、あの子のところまで、とどきますように」", "おはるがついた鐘の音は、谷をわたり、山にあたって、長く、長く、ひびいていきました。", "次の朝、鐘は、荷車にのせられて、坂道をくだっていきました。村人たちは、道の両側にならび、頭を下げて見送りました。", "それからの寺は、ひっそりと静まりかえりました。朝も夕方も、鐘の音のしない谷は、まるで、心にぽっかり穴があいたようでした。", "それでも和尚さまは、毎朝、空っぽの鐘楼の前で、手を合わせつづけました。", "「鐘は、なくなった。けれども、あの音は、みなの胸の中に、残っている」"]}, {"id": "r05", "no": "五", "title": "ふたたび谷に", "text": ["第五話。ふたたび谷に。", "戦争が終わり、谷に、静かな日々がもどってきました。", "けれども、戦地から帰らなかった若者もいました。おはるの息子も、とうとう、帰ってはきませんでした。", "空っぽの鐘楼を見上げて、村の人びとは、話しあいました。", "「もう一度、鐘をかけよう。帰らなかった者たちのためにも、あの音を、谷にもどそう」", "暮らしは、まだ楽ではありませんでした。それでも、家々から少しずつお金が集められ、やがて、新しい鐘が、寺にとどきました。はじめて鐘がつかれた日、年寄りたちは、目をうるませて、その音を聞いたといいます。", "それから、長い年月がすぎました。古くなった本堂は、雨もりがして、柱もかたむきはじめていました。", "「わしらの代で、本堂を建てなおそう」", "そう言いだしたのは、子どものころ、この寺で鐘の音を聞いて育った人たちでした。檀家の人びとは、何度も寄合を開き、力を合わせて、再建にとりかかりました。", "そして、昭和の終わり。新しい本堂が、谷を見おろす高みに、建ちあがりました。", "落慶（らっけい）の日、本堂には、谷じゅうの人が集まりました。赤子をだいた若い母親、つえをついた年寄り、都会から帰ってきた人たち。読経の声が、新しい木の香りの中に、ひびきわたりました。", "その年、昭和六十三年。寺の再建を記念して、一冊の冊子がつくられました。市兵衛のこと、開山の禅師のこと、大水や火事のこと。寺のなかで、四百年あまり、受けつがれてきた記憶が、そこに書きとめられました。", "落慶の法要のあと、ひとりの男の子が、鐘楼へかけ上がりました。小さな手で綱をにぎり、力いっぱい、鐘をつきます。", "ごおん。", "その音は、谷をわたり、山にあたって、ゆっくりと、空へとけていきました。", "市兵衛が願った、穏やか（おだやか）な谷。和尚さまたちが、鳴らしつづけた鐘。焼け跡から柱を立てた人、本堂で字をおぼえた子どもたち、鐘を見送った人びと。その、すべての思いが、いまも、この鐘の音の中に、生きているのです。", "ともしびは、こうして、受けつがれてきました。そして、これからも。"]}];
+
+/* 本文：（よみがな）をふりがなにする */
+const SPECIAL=[["戌の満水（いぬのまんすい）", "戌の満水", "いぬのまんすい"], ["災い（わざわい）", "災い", "わざわい"], ["棟上げ（むねあげ）", "棟上げ", "むねあげ"], ["穏やか（おだやか）", "穏やか", "おだやか"]];
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function ruby(s){
+  s=esc(s);
+  SPECIAL.forEach(([a,b,r])=>{s=s.split(a).join("<ruby>"+b+"<rt>"+r+"</rt></ruby>");});
+  return s.replace(/([一-龥々]+)（([ぁ-ゖー]+)）/g,"<ruby>$1<rt>$2</rt></ruby>");
+}
+function toHtml(text){
+  return text.map(p=>{
+    if(p==="＊")return '<p class="sep">＊</p>';
+    return '<p'+(/^[「（]/.test(p)?' class="q"':'')+'>'+ruby(p)+'</p>';
+  }).join("");
+}
+
+const audio=document.getElementById('audio');
+const list=document.getElementById('list');
+const texts=document.getElementById('texts');
+const playBtn=document.getElementById('play');
+const seek=document.getElementById('seek');
+const timeEl=document.getElementById('time');
+const nowttl=document.getElementById('nowttl');
+const msg=document.getElementById('msg');
+const urls={};
+let cur=-1, cont=true;
+
+EPISODES.forEach((ep,i)=>{
+  const li=document.createElement('li');
+  li.innerHTML=`<span class="no">${ep.no}</span><span class="ttl">${ep.title}</span><span class="mark">♪ 再生中</span>`;
+  li.onclick=()=>{ load(i,true); };
+  list.appendChild(li);
+
+  const art=document.createElement('article');
+  art.id='ep'+i;
+  art.innerHTML=`<h2>${ep.no}　${ep.title}</h2><button class="readbtn">▶ この話を聞く</button>`+toHtml(ep.text);
+  art.querySelector('.readbtn').onclick=()=>{ load(i,true); };
+  texts.appendChild(art);
+});
+
+/* 音声のありか：リポジトリのいちばん上か audio フォルダ。なければ、この端末に入れておいたMP3 */
+function idbGet(k){return new Promise(res=>{try{const r=indexedDB.open("tomoshibi-wo-tsugu",1);
+  r.onupgradeneeded=()=>r.result.createObjectStore("audio");
+  r.onsuccess=()=>{try{const q=r.result.transaction("audio").objectStore("audio").get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null);}catch(e){res(null)}};
+  r.onerror=()=>res(null);}catch(e){res(null)}});}
+async function findAudio(ep){
+  if(urls[ep.id]!==undefined)return urls[ep.id];
+  for(const u of [ep.id+".mp3","audio/"+ep.id+".mp3",ep.id+".mp3.mp3","../audio/"+ep.id+".mp3","../"+ep.id+".mp3.mp3","../audio/"+ep.id+".mp3.mp3"]){
+    try{const r=await fetch(u,{method:"HEAD",cache:"no-store"});if(r.ok)return urls[ep.id]=u;}catch(e){}
+  }
+  const b=await idbGet(ep.id);
+  return urls[ep.id]=b?URL.createObjectURL(b):null;
+}
+
+function fmt(t){ if(!isFinite(t)) return '0:00'; const m=Math.floor(t/60), s=Math.floor(t%60); return m+':'+String(s).padStart(2,'0'); }
+
+function mark(){
+  [...list.children].forEach((li,i)=>li.classList.toggle('now',i===cur));
+  [...texts.children].forEach((a,i)=>a.classList.toggle('now',i===cur));
+}
+
+/* はじめから最後まで続けて再生する */
+async function load(i, autoplay){
+  if(i<0 || i>=EPISODES.length) return;
+  cur=i; setupParas(); userScrollAt=0; msg.textContent='';
+  const ep=EPISODES[i];
+  nowttl.textContent=ep.no+'　'+ep.title;
+  document.getElementById('ep'+i).scrollIntoView({behavior:'smooth', block:'start'});
+  userScrollAt=Date.now()-3500;
+  mark();
+  const u=await findAudio(ep);
+  if(cur!==i) return;
+  if(!u){ audio.removeAttribute('src'); playBtn.textContent='▶'; msg.textContent='この話の音声はまだ入っていません（'+ep.id+'.mp3）'; return; }
+  audio.src=u;
+  if(autoplay){ audio.play().catch(()=>{}); }
+}
+
+document.getElementById('playall').onclick=()=>{ load(0,true); };
+playBtn.onclick=()=>{
+  if(cur<0){ load(0,true); return; }
+  if(audio.paused) audio.play().catch(()=>{}); else audio.pause();
+};
+document.getElementById('prev').onclick=()=>{ load(Math.max(0,cur-1),true); };
+document.getElementById('next').onclick=()=>{ if(cur<EPISODES.length-1) load(cur+1,true); };
+document.getElementById('cont').onclick=function(){
+  cont=!cont; this.setAttribute('aria-pressed',cont);
+  msg.textContent=cont?'終わったら次の話へ進みます':'一話ずつ止まります';
+};
+
+audio.addEventListener('play', ()=>{ playBtn.textContent='⏸'; });
+audio.addEventListener('pause', ()=>{ playBtn.textContent='▶'; });
+/* 音声に合わせて：読んでいる段落をうっすら明るくし、画面の上から3分の1あたりに保ってゆっくり送る */
+let followP=-1, userScrollAt=0, touching=false, paras=[], lens=[], total=0;
+window.addEventListener('touchstart',()=>{touching=true; userScrollAt=Date.now();},{passive:true});
+window.addEventListener('touchmove',()=>{userScrollAt=Date.now();},{passive:true});
+window.addEventListener('touchend',()=>{touching=false; userScrollAt=Date.now();},{passive:true});
+window.addEventListener('wheel',()=>{userScrollAt=Date.now();},{passive:true});
+function setupParas(){
+  document.querySelectorAll('article p.reading').forEach(e=>e.classList.remove('reading'));
+  paras=cur<0?[]:[...document.getElementById('ep'+cur).querySelectorAll('p')];
+  lens=paras.map(e=>e.textContent.length+6); total=lens.reduce((x,y)=>x+y,0); followP=-1;
+}
+function where(){                      /* いま読んでいる段落と、その段落の中のどのあたりか */
+  let pos=audio.currentTime/audio.duration*total, k=0;
+  while(k<paras.length-1 && pos>lens[k]){ pos-=lens[k]; k++; }
+  return [k, Math.min(1,Math.max(0,pos/lens[k]))];
+}
+function follow(){
+  requestAnimationFrame(follow);
+  if(cur<0 || !paras.length || !audio.duration) return;
+  const [k,f]=where();
+  if(k!==followP){
+    if(followP>=0 && paras[followP]) paras[followP].classList.remove('reading');
+    paras[k].classList.add('reading'); followP=k;
+  }
+  if(audio.paused || touching || Date.now()-userScrollAt<5000) return;   /* 一時停止中・指で動かしたあと5秒は止める */
+  const r=paras[k].getBoundingClientRect();
+  const diff=(r.top+r.height*f)-window.innerHeight/3;
+  if(Math.abs(diff)<1) return;
+  const step=Math.abs(diff)>window.innerHeight ? diff : diff*0.06;     /* 遠く離れていたら一度に戻る */
+  window.scrollBy(0, step);
+}
+requestAnimationFrame(follow);
+audio.addEventListener('timeupdate', ()=>{
+  if(audio.duration){ seek.value=audio.currentTime/audio.duration*100; }
+  timeEl.textContent=fmt(audio.currentTime)+' / '+fmt(audio.duration);
+});
+seek.addEventListener('input', ()=>{ if(audio.duration) audio.currentTime=seek.value/100*audio.duration; });
+audio.addEventListener('ended', ()=>{
+  if(SLEEP[sleepIdx]===-1){ resetSleep(); playBtn.textContent='▶'; msg.textContent='おやすみなさい'; return; }
+  if(cont && cur<EPISODES.length-1){ load(cur+1,true); }
+  else if(cur>=EPISODES.length-1){ playBtn.textContent='▶'; nowttl.textContent='『ともしびをつぐ』おわりまで聞きました'; }
+});
+
+/* 本棚の目次から（#ep1 など）ひらいた時は、その話から */
+function fromHash(){ const m=location.hash.match(/^#ep(\d+)$/); if(m && +m[1]<EPISODES.length) load(+m[1],false); }
+window.addEventListener("hashchange",fromHash);
+setTimeout(fromHash,200);
+
+/* おやすみタイマー */
+const SLEEP=[0,15,20,30,-1];
+let sleepIdx=0, deadline=null, fading=null;
+const sleepBtn=document.getElementById('sleep');
+function resetSleep(){ sleepIdx=0; deadline=null; showSleep(); }
+function showSleep(){
+  const m=SLEEP[sleepIdx]; sleepBtn.setAttribute('aria-pressed',m!==0);
+  sleepBtn.textContent=m===0?'☾ タイマー':m===-1?'☾ この話まで':'☾ 残り'+fmt(Math.max(0,deadline-Date.now())/1000);
+}
+function checkSleep(){
+  if(!deadline||fading) return;
+  if(Date.now()>=deadline){
+    if(audio.paused){ resetSleep(); return; }
+    let v=1; fading=setInterval(()=>{ v-=0.05; try{audio.volume=Math.max(0,v)}catch(e){}
+      if(v<=0){ clearInterval(fading); fading=null; audio.pause(); try{audio.volume=1}catch(e){} resetSleep(); msg.textContent='おやすみなさい'; } },500);
+  }
+}
+sleepBtn.onclick=()=>{
+  if(fading){ clearInterval(fading); fading=null; try{audio.volume=1}catch(e){} }
+  sleepIdx=(sleepIdx+1)%SLEEP.length; const m=SLEEP[sleepIdx];
+  deadline=m>0?Date.now()+m*60000:null; showSleep();
+  msg.textContent=m===0?'タイマーを切りました':m===-1?'いまの話が終わったら止めます':m+'分後にゆっくり止めます';
+};
+setInterval(()=>{ if(deadline) showSleep(); checkSleep(); },1000);
+</script>
+</body>
+</html>
